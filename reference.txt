@@ -1,0 +1,161 @@
+
+Project Blueprint: Soil Metagenomics Binary Classifier (Local Compute Optimized)
+This implementation plan is structured specifically for local execution on standard laptop hardware without dedicated GPU acceleration. The architecture utilizes the smallest available Transformer model, streaming data pipelines, and severe batch constraints to prevent Out-Of-Memory (OOM) crashes while successfully validating the Proof of Concept (PoC).
+
+1. System Architecture & Constraints
+To execute this on a standard machine, we must restrict the feature space and model size. We will use facebook/esm2_t6_8M_UR50D, an 8-million parameter model that requires less than 100MB of RAM. We will strictly perform binary classification between two extreme soil samples (High Carbon vs. Low Carbon) and cap the dataset at 20,000 total sequences.
+Component
+Implementation Specification
+Model Base
+Hugging Face ESM-2 (6 layers, 8M parameters)
+Task
+SequenceClassification (num_labels=2)
+Data Limit
+10,000 sequences per class (20,000 total)
+Memory Protection
+Iterable BioPython parsing, batch size = 4 or 8
+
+
+2. Phase 1: Memory-Safe Data Acquisition
+Instead of downloading hundreds of gigabytes, you will manually identify the highest and lowest SOC samples from MGnify's metadata and download only those two `.faa.gz` files. The following script subsamples them safely without loading the whole file into RAM.
+import gzip
+import pandas as pd
+from Bio import SeqIO
+
+def extract_safe_subset(fasta_gz_path, label, max_records=10000):
+    """
+    Streams a large compressed FASTA file and extracts a limited 
+    number of records to avoid RAM overload on local machines.
+    """
+    records = []
+    with gzip.open(fasta_gz_path, "rt") as handle:
+        for idx, record in enumerate(SeqIO.parse(handle, "fasta")):
+            if idx >= max_records:
+                break
+            # Truncate to 128 amino acids to save compute during attention
+            seq_str = str(record.seq)[:128] 
+            records.append({"sequence": seq_str, "label": label})
+            
+    return pd.DataFrame(records)
+
+# Extract 10k from Low Carbon (Class 0) and High Carbon (Class 1)
+df_class_0 = extract_safe_subset("data/low_carbon.faa.gz", label=0)
+df_class_1 = extract_safe_subset("data/high_carbon.faa.gz", label=1)
+
+# Combine and shuffle
+df_master = pd.concat([df_class_0, df_class_1]).sample(frac=1).reset_index(drop=True)
+df_master.to_csv("data/training_subset.csv", index=False)
+
+
+
+3. Phase 2: CPU-Optimized Tokenization & Dataset Setup
+We must convert the amino acid strings into numerical tokens. By keeping `max_length` strictly at 128, we ensure the matrix multiplication on the CPU remains fast and energy-efficient.
+from transformers import AutoTokenizer
+import torch
+from torch.utils.data import Dataset
+
+tokenizer = AutoTokenizer.from_pretrained("facebook/esm2_t6_8M_UR50D")
+
+class SoilMetagenomicDataset(Dataset):
+    def __init__(self, texts, labels, tokenizer, max_len=128):
+        self.texts = texts
+        self.labels = labels
+        self.tokenizer = tokenizer
+        self.max_len = max_len
+
+    def __len__(self):
+        return len(self.texts)
+
+    def __getitem__(self, item):
+        text = str(self.texts[item])
+        label = self.labels[item]
+
+        encoding = self.tokenizer.encode_plus(
+            text,
+            add_special_tokens=True,
+            max_length=self.max_len,
+            padding='max_length',
+            truncation=True,
+            return_attention_mask=True,
+            return_tensors='pt',
+        )
+
+        return {
+            'input_ids': encoding['input_ids'].flatten(),
+            'attention_mask': encoding['attention_mask'].flatten(),
+            'labels': torch.tensor(label, dtype=torch.long)
+        }
+
+# Initialize dataset
+train_dataset = SoilMetagenomicDataset(
+    df_master['sequence'].to_numpy(), 
+    df_master['label'].to_numpy(), 
+    tokenizer
+)
+
+
+
+4. Phase 3: Local Training Loop (Hugging Face Trainer)
+The Hugging Face Trainer API abstracts away the manual PyTorch loops. To prevent thermal throttling or crashes on a laptop, we use `per_device_train_batch_size=8` and limit training to just 1 or 2 epochs.
+from transformers import AutoModelForSequenceClassification, TrainingArguments, Trainer
+
+# Load the smallest ESM-2 model with a classification head
+model = AutoModelForSequenceClassification.from_pretrained(
+    "facebook/esm2_t6_8M_UR50D", 
+    num_labels=2
+)
+
+# Laptop-safe training arguments
+training_args = TrainingArguments(
+    output_dir='./results',
+    num_train_epochs=1,              # Keep low to save time/compute
+    per_device_train_batch_size=8,   # Strict memory limit
+    per_device_eval_batch_size=8,
+    warmup_steps=100,
+    weight_decay=0.01,
+    logging_dir='./logs',
+    logging_steps=50,
+    no_cuda=True                     # Explicitly force CPU usage
+)
+
+trainer = Trainer(
+    model=model,
+    args=training_args,
+    train_dataset=train_dataset
+)
+
+# Execute training
+trainer.train()
+
+# Save the local model
+trainer.save_model("./soil_poc_model")
+tokenizer.save_pretrained("./soil_poc_model")
+
+
+
+5. Phase 4: Inference & Biological Validation
+Once trained, the model can predict whether a given sequence belongs to the High Carbon environment. This script is lightweight and can serve as the backend for a minimalist dashboard UI.
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+# Load the saved local model
+model_path = "./soil_poc_model"
+tokenizer = AutoTokenizer.from_pretrained(model_path)
+model = AutoModelForSequenceClassification.from_pretrained(model_path)
+model.eval()
+
+def predict_carbon_potential(sequence):
+    inputs = tokenizer(sequence, return_tensors="pt", truncation=True, max_length=128)
+    with torch.no_grad():
+        outputs = model(**inputs)
+        # Apply softmax to get probability scores (0.0 to 1.0)
+        probs = torch.nn.functional.softmax(outputs.logits, dim=-1)
+        
+    confidence_high_soc = probs[0][1].item()
+    print(f"Sequence: {sequence[:30]}...")
+    print(f"Probability of High Carbon (Class 1): {confidence_high_soc:.2%}")
+
+# Test with a dummy sequence
+predict_carbon_potential("MKALTARQQEVFDLIRDHISQTGMPPTRAEIAQRLGFR")
+
+

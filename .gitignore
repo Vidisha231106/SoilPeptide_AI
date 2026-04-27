@@ -1,0 +1,38 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Build and packaging
+build/
+dist/
+*.egg-info/
+
+# Data and model artifacts — large files never committed
+data/raw/*
+data/processed/*
+results/model/
+results/logs/*
+results/metrics/*
+
+# Explicit large-file exclusions (belt-and-suspenders)
+*.faa
+*.faa.gz
+*.fastq
+*.fastq.gz
+*.bam
+
+# Keep directory structure and documentation in git
+!data/raw/.gitkeep
+!data/raw/README.md
+!data/processed/.gitkeep
+!results/.gitkeep
+
+# Hugging Face and notebook artifacts
+.cache/
+.ipynb_checkpoints/

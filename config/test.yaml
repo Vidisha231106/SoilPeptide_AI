@@ -1,0 +1,9 @@
+batch_size: 2
+eval_batch_size: 2
+num_epochs: 1
+max_records_per_class: 20
+disable_tqdm: true
+eval_strategy: "no"
+logging_steps: 5
+warmup_steps: 0
+min_free_disk_gb: 0.1
