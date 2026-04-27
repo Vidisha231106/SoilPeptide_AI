@@ -1,0 +1,215 @@
+# Data Expansion Roadmap — Soil Metagenomics Binary Classifier
+
+## Part 1: Understanding the Current Limitation
+
+### What does "only 2 samples" actually mean?
+
+Your current training data comes from exactly **2 soil cores** — one labeled low SOC, one labeled high SOC. Each FASTA file is the output of shotgun metagenomic sequencing of a single soil sample from a single location on a single date.
+
+| File | What it physically represents |
+|---|---|
+| `SRR1238324_MERGED_FASTQ_CDS.faa` | ~150,000 protein-coding sequences from ONE scoop of low-SOC soil |
+| `SRR1238275_MERGED_FASTQ_CDS.faa` | ~950,000 protein-coding sequences from ONE scoop of high-SOC soil |
+
+You extracted 5,000 sequences from each. These 5,000 are NOT identical — they are 5,000 different protein sequences from the microbial community in that one soil sample.
+
+### The real problem: pseudoreplication
+
+Imagine you're building an image classifier for "rainy weather" vs "sunny weather". You have exactly ONE photo of a rainy day, and ONE photo of a sunny day. You crop that single rainy photo into 5,000 patches, and the sunny photo into 5,000 patches, and call it 10,000 training samples.
+
+**The model doesn't learn "what rain looks like." It learns "what THIS photo looks like."**
+
+That is exactly what is happening here. Your classifier has potentially learned:
+- Quirks specific to the Iowa cornfield where SRR1238324 was collected (low SOC)
+- Quirks specific to the switchgrass plot where SRR1238275 was collected (high SOC)
+
+It may NOT have learned the actual biological signal: which protein families and metabolic pathways are genuinely enriched or depleted in high vs low SOC soils across diverse environments.
+
+### Why your ROC-AUC of 0.75 is encouraging but uncertain
+
+The model IS picking up a signal. But we can't yet tell if that signal is:
+
+- ✅ **Real biology**: Genes for cellulose degradation, nitrogen cycling, or carbon fixation that genuinely differ between high/low SOC soils
+- ❌ **Sample artifact**: Geographic, seasonal, or technical differences between those two specific samples that have nothing to do with SOC
+
+**Adding more biological replicates is the only way to tell the difference.** If performance stays above 0.70 on samples from completely different locations and studies, the signal is real.
+
+---
+
+## Part 2: What "Good" Data Looks Like
+
+### Requirements for a new FASTA file to be useful
+
+A new file must satisfy ALL of these:
+
+1. **Different physical sample** — a different soil core from a different location (not just a technical replicate of the same DNA extraction)
+2. **Known SOC value** — the sample metadata must include a measured soil organic carbon percentage or carbon content
+3. **Same data type** — CDS-predicted protein FASTA from Pipeline 5.0 (`.faa` or `.faa.gz`), NOT raw nucleotide reads
+4. **Metagenomics, not metatranscriptomics** — DNA-based, not RNA-based sequencing
+
+### Labeling rule
+
+You need to decide your SOC threshold. The current study used an implicit cutoff. A reasonable rule:
+
+| SOC % | Label |
+|---|---|
+| < 1.5% organic carbon | Class 0 (low_soc) |
+| > 3.0% organic carbon | Class 1 (high_soc) |
+| 1.5 – 3.0% | **Skip — too ambiguous** |
+
+Skipping ambiguous samples is important. Mislabeled data is worse than less data.
+
+---
+
+## Part 3: Where to Find More Samples
+
+### Source 1: The same study — MGYS00006212 (easiest)
+
+This is the Iowa corn/switchgrass study you're already using. It has **multiple samples** with varying SOC levels that you haven't used yet.
+
+**Step 1:** Browse the study on MGnify:
+```
+https://www.ebi.ac.uk/metagenomics/studies/MGYS00006212
+```
+
+**Step 2:** Click "Samples" tab. Look at the metadata columns — you want `soil organic carbon`, `total organic carbon`, or similar.
+
+**Step 3:** Identify run accessions with extreme SOC values (very high or very low). Record their `SRR` accession numbers.
+
+**Step 4:** Construct the download URL using this pattern:
+```
+https://ftp.ebi.ac.uk/pub/databases/metagenomics/results/studies/MGYS00006212/pipelines/5.0/analyses/{SRR_ACCESSION}/functional-annotation/stats/{SRR_ACCESSION}_MERGED_FASTQ_CDS.faa
+```
+
+Replace `{SRR_ACCESSION}` with e.g. `SRR1238301`, `SRR1238310`, etc.
+
+> **Note:** Not all run accessions will have Pipeline 5.0 outputs. If a URL 404s, try the MGnify API to find valid analysis accessions (MGYA numbers).
+
+---
+
+### Source 2: EBI Metagenomics Portal — soil studies (broader)
+
+Search for other soil metagenomics studies with SOC metadata:
+
+```
+https://www.ebi.ac.uk/metagenomics/browse/studies?biome=root:Environmental:Terrestrial:Soil
+```
+
+Look for studies that:
+- Include "organic carbon", "SOC", or "carbon" in their metadata fields
+- Have at least Pipeline 4.1 or 5.0 analyses available
+- Are from agricultural or grassland soils (similar biome to your current data)
+
+Good candidate studies to look at:
+| Study | Description |
+|---|---|
+| MGYS00001294 | Global Soil Microbiome |
+| MGYS00002009 | Permafrost soil carbon |
+| MGYS00005116 | Agricultural soil management |
+
+---
+
+### Source 3: NCBI SRA — direct EBI download
+
+If you find SRA accessions (SRR numbers) from the literature, you can look up their MGnify analyses:
+
+```
+https://www.ebi.ac.uk/metagenomics/api/v1/runs/{SRR_ACCESSION}/analyses
+```
+
+This returns a JSON listing all pipeline versions that processed that run. Find the one with `pipeline_version: "5.0"` and get its download links.
+
+---
+
+## Part 4: Step-by-Step Workflow to Add a New Sample
+
+Once you've identified a new sample with a known SOC label, here's exactly what to do:
+
+### Step 1 — Download the file
+```powershell
+# In your browser or with curl, download to data/raw/
+# Example for a hypothetical SRR1238301:
+# https://ftp.ebi.ac.uk/.../SRR1238301_MERGED_FASTQ_CDS.faa
+```
+Save it as `data/raw/SRR1238301_MERGED_FASTQ_CDS.faa`
+
+### Step 2 — Compress it
+```python
+python -c "
+import gzip, shutil
+f = 'data/raw/SRR1238301_MERGED_FASTQ_CDS.faa'
+with open(f, 'rb') as f_in, gzip.open(f + '.gz', 'wb') as f_out:
+    shutil.copyfileobj(f_in, f_out)
+print('Done:', f + '.gz')
+"
+```
+
+### Step 3 — Add it to the manifest
+Open `config/sample_manifest.yaml` and add a new entry:
+
+```yaml
+# For a LOW SOC sample (label: 0):
+  - class_name: low_soc
+    label: 0
+    sample_id: SRS_NEW_ACCESSION    # the SRS biosample ID
+    source: local
+    location: data/raw/SRR1238301_MERGED_FASTQ_CDS.faa.gz
+
+# For a HIGH SOC sample (label: 1):
+  - class_name: high_soc
+    label: 1
+    sample_id: SRS_NEW_ACCESSION
+    source: local
+    location: data/raw/SRR1238301_MERGED_FASTQ_CDS.faa.gz
+```
+
+### Step 4 — Re-run data preparation
+```powershell
+python scripts/prepare_data.py `
+  --manifest config/sample_manifest.yaml `
+  --output-csv data/processed/training_data.csv `
+  --max-records 5000
+```
+
+The script will automatically loop over all samples in the manifest.
+
+### Step 5 — Re-train
+```powershell
+python scripts/train.py `
+  --profile 8gb_laptop `
+  --input-csv data/processed/training_data.csv `
+  --output-dir results/model_v2
+```
+
+### Step 6 — Re-evaluate and compare
+```powershell
+python scripts/evaluate.py `
+  --model-path results/model_v2 `
+  --input-csv data/processed/test_subset.csv `
+  --metrics-out results/metrics_v2.json
+```
+
+---
+
+## Part 5: Target Dataset Size
+
+| Stage | Samples per class | Total sequences | Expected ROC-AUC |
+|---|---|---|---|
+| **Current (v1)** | 1 | 10,000 | 0.75 (achieved) |
+| **Good PoC (v2)** | 3 | 30,000 | ~0.78–0.82 |
+| **Strong PoC (v3)** | 5 | 50,000 | ~0.82–0.87 |
+| **Publication quality** | 10+ | 100,000+ | 0.88+ |
+
+> **RAM note:** 30,000 sequences (6 files × 5,000 each) is still safe on 8 GB RAM with batch size 4. 50,000 sequences may require bumping to the `16gb_laptop` profile.
+
+---
+
+## Part 6: What to Tell GitHub Readers
+
+Your `README.md` should explain that:
+- The large `.faa` / `.faa.gz` files are NOT in the repo (gitignored)
+- The `data/raw/README.md` explains how to reproduce the dataset
+- The `config/sample_manifest.yaml` is the single source of truth for which samples map to which class label
+- Anyone replicating the work needs to download the FASTA files manually from MGnify, compress them, and run `prepare_data.py`
+
+The code, configs, and manifests ARE committed. Only the raw data is not.
