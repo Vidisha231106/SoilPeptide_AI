@@ -60,10 +60,7 @@ python scripts/train.py \
 > `training_subset.csv`, to avoid inflated metrics from training-data leakage.
 
 ```bash
-python scripts/evaluate.py \
-  --model-path results/models/soil_poc_model \
-  --input-csv data/processed/test_subset.csv \
-  --metrics-out results/metrics/eval_metrics.json
+python scripts/evaluate.py --model-path results/model --input-csv data/processed/test_subset.csv --metrics-out results/metrics.json
 ```
 
 ### 6. Inference

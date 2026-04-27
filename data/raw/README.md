@@ -21,21 +21,15 @@ Download the two CDS predicted-protein FASTA files from the MGnify FTP:
 
 **Low SOC sample (Class 0 — SRR1238324):**
 ```
-https://www.ebi.ac.uk/metagenomics/api/v1/analyses/MGYA00149063/downloads
+https://www.ebi.ac.uk/metagenomics/analyses/MGYA00643874#download
 ```
-Direct file (Pipeline 5.0, CDS predicted proteins):
-```
-https://ftp.ebi.ac.uk/pub/databases/metagenomics/results/studies/MGYS00006212/pipelines/5.0/analyses/SRR1238324/functional-annotation/stats/SRR1238324_MERGED_FASTQ_CDS.faa
-```
+
 
 **High SOC sample (Class 1 — SRR1238275):**
 ```
-https://www.ebi.ac.uk/metagenomics/api/v1/analyses/MGYA00149059/downloads
+https://www.ebi.ac.uk/metagenomics/analyses/MGYA00643873#download
 ```
-Direct file:
-```
-https://ftp.ebi.ac.uk/pub/databases/metagenomics/results/studies/MGYS00006212/pipelines/5.0/analyses/SRR1238275/functional-annotation/stats/SRR1238275_MERGED_FASTQ_CDS.faa
-```
+
 
 Save both files directly into this `data/raw/` directory.
 
