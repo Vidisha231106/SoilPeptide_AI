@@ -23,7 +23,7 @@ class ManifestSample:
 class Manifest:
     version: int
     project: str
-    samples: tuple[ManifestSample, ManifestSample]
+    samples: tuple[ManifestSample, ...]
 
 
 def _validate_raw_manifest(data: dict[str, Any]) -> None:
@@ -33,8 +33,8 @@ def _validate_raw_manifest(data: dict[str, Any]) -> None:
     samples = data["samples"]
     if not isinstance(samples, list):
         raise ValueError("Manifest 'samples' must be a list")
-    if len(samples) != 2:
-        raise ValueError("Manifest must contain exactly two sample entries")
+    if len(samples) < 2:
+        raise ValueError("Manifest must contain at least two sample entries")
 
     labels = set()
     for index, sample in enumerate(samples):
@@ -61,8 +61,8 @@ def _validate_raw_manifest(data: dict[str, Any]) -> None:
         if not str(sample["location"]).strip():
             raise ValueError(f"Sample location at index {index} cannot be empty")
 
-    if labels != {0, 1}:
-        raise ValueError("Manifest must include one sample with label 0 and one with label 1")
+    if not {0, 1}.issubset(labels):
+        raise ValueError("Manifest must include at least one sample with label 0 and at least one with label 1")
 
 
 def load_manifest(path: str | Path) -> Manifest:
