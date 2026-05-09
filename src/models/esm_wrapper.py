@@ -33,6 +33,7 @@ def load_classification_model(
     cache_dir: str | Path | None = None,
     local_files_only: bool = False,
     device: str = "cpu",
+    attn_implementation: str | None = None,
     retry_attempts: int = 3,
     retry_delay_seconds: float = 2.0,
 ) -> Any:
@@ -41,12 +42,18 @@ def load_classification_model(
 
     for _ in range(retry_attempts):
         try:
+            model_kwargs: dict[str, Any] = {}
+            if attn_implementation:
+                model_kwargs["attn_implementation"] = attn_implementation
             model = auto_model.from_pretrained(
                 model_name_or_path,
                 num_labels=num_labels,
                 cache_dir=str(cache_dir) if cache_dir else None,
                 local_files_only=local_files_only,
+                **model_kwargs,
             )
+            if attn_implementation and hasattr(model, "config"):
+                model.config.attn_implementation = attn_implementation
             model.to(torch.device(device))
             return model
         except Exception as exc:  # pragma: no cover

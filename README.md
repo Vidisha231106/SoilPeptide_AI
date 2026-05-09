@@ -77,6 +77,34 @@ Inference
 
 ## Quick Start
 
+### Running the Demo (API + Vite UI)
+
+Prereqs:
+- Python environment with requirements-api.txt installed
+- Node.js 18+ with npm
+
+Option A: one command (PowerShell from the project root)
+```
+.\run_app.ps1
+```
+
+Option B: run manually
+```
+# Backend
+pip install -r requirements-api.txt
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
+
+# Frontend (new terminal)
+cd frontend
+npm install
+npm run dev
+```
+Open http://127.0.0.1:5173
+
+Environment variables:
+- SOILPEPTIDE_MODEL_PATH: override the model directory (defaults to results/model)
+- VITE_API_BASE: override the API URL for the UI (defaults to http://127.0.0.1:8000)
+
 For detailed command instructions, see the repository scripts in `scripts/`. Below is the implementation pipeline:
 
 ### Pipeline Stages
