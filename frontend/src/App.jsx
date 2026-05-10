@@ -427,10 +427,6 @@ export default function App() {
             <div>
               <p className="panel-label">04 / Biology</p>
               <h2>Biological interpretation</h2>
-              <p className="panel-sub">
-                InterPro lookup is optional and may return a curated fallback when
-                the live API is slow.
-              </p>
             </div>
           </div>
 
