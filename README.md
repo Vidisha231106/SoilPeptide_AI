@@ -77,6 +77,16 @@ Inference
 
 ## Quick Start
 
+### Training & Evaluation
+
+See [PROJECT_DEVELOPMENT.md](PROJECT_DEVELOPMENT.md) for the complete workflow:
+
+1. **Baseline (v1):** Train on 2 original samples, evaluate
+2. **Expanded (v2):** Optionally expand with 4 additional samples (consolidate into 1 model), evaluate
+3. **Compare:** Analyze baseline vs. expanded metrics
+
+For details on data prep, training config, and hardware profiles, see the project guide.
+
 ### Running the Demo (API + Vite UI)
 
 Prereqs:
@@ -105,7 +115,7 @@ Environment variables:
 - SOILPEPTIDE_MODEL_PATH: override the model directory (defaults to results/model)
 - VITE_API_BASE: override the API URL for the UI (defaults to http://127.0.0.1:8000)
 
-For detailed command instructions, see the repository scripts in `scripts/`. Below is the implementation pipeline:
+For detailed command instructions, see [PROJECT_DEVELOPMENT.md](PROJECT_DEVELOPMENT.md). Below is the implementation pipeline:
 
 ### Pipeline Stages
 

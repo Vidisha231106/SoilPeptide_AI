@@ -1,0 +1,28 @@
+version: 1
+project: soil_metagenomics_binary
+samples:
+  # Low SOC alternate: ERS14960646 (Run ERR11275970, Analysis MGYA00643875)
+  - class_name: low_soc
+    label: 0
+    sample_id: ERS14960646
+    source: local
+    location: data/raw/ERR11275970_MERGED_FASTQ_CDS.faa.gz
+
+  # High SOC alternates
+  - class_name: high_soc
+    label: 1
+    sample_id: ERS14960649
+    source: local
+    location: data/raw/ERR11275973_MERGED_FASTQ_CDS.faa.gz
+
+  - class_name: high_soc
+    label: 1
+    sample_id: ERS14960652
+    source: local
+    location: data/raw/ERR11275976_MERGED_FASTQ_CDS.faa.gz
+
+  - class_name: high_soc
+    label: 1
+    sample_id: ERS14960653
+    source: local
+    location: data/raw/ERR11275977_MERGED_FASTQ_CDS.faa.gz
