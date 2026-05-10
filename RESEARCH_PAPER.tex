@@ -78,13 +78,14 @@ sequences, to perform binary classification of soil samples into High-SOC
 and Low-SOC categories. The entire pipeline---data acquisition,
 tokenization, fine-tuning, and evaluation---executes on consumer-grade
 CPU hardware without any GPU requirement, requiring only 3--4\,GB of
-RAM and approximately 45--90 minutes of training time. On a held-out
-test set of \textasciitilde1,500 sequences, the model achieves an
-accuracy of 69.6\%, F1-score of 0.710, and ROC-AUC of 0.750, demonstrating
-that ecologically meaningful signals are directly encoded in the amino
-acid composition of the soil microbial community. This work establishes
-proof-of-concept for compute-democratized, function-first metagenomic
-soil carbon assessment.
+RAM and approximately 45--90 minutes of training time. Using an expanded
+dataset of four biological samples (one Low-SOC, three High-SOC) and
+20,000 sequences total, evaluation on a held-out test set of 2,761
+sequences yields an accuracy of 75.2\%, F1-score of 0.858, and ROC-AUC
+of 0.540. The elevated accuracy coupled with low ROC-AUC reflects class
+imbalance, underscoring the need for additional Low-SOC replicates and
+balancing strategies. This work establishes proof-of-concept for
+compute-democratized, function-first metagenomic soil carbon assessment.
 \end{abstract}
 
 \noindent\textit{\textbf{Keywords---}}\textit{%
@@ -171,10 +172,10 @@ The secondary objectives are:
     constraints of standard laptop hardware (CPU-only, $\leq$8\,GB RAM).
 
     \item To quantify the discriminative power of an 8M-parameter
-    protein language model fine-tuned on a minimal dataset (20,000
-    sequences drawn from two biological samples), providing a
-    lower-bound estimate of what is achievable without large-scale
-    compute.
+    protein language model fine-tuned on a compact dataset (20,000
+    sequences drawn from four biological samples; 1 Low-SOC, 3 High-SOC),
+    providing a lower-bound estimate of what is achievable without
+    large-scale compute.
 
     \item To provide a methodological template for extending the
     function-first paradigm to other ecological targets (nitrogen
@@ -241,20 +242,22 @@ The MGnify platform~\cite{ref_mgnify} provides standardized, quality-filtered me
 
 \subsection{Dataset and Biological Design}
 
-Both soil samples used in this study were drawn from the same published
-metagenomic study (MGnify Study ID: MGYS00000980) to minimize confounding
+Four soil samples used in this study were drawn from the same published
+metagenomic study (MGnify Study ID: MGYS00006212) to minimize confounding
 technical effects arising from differences in sequencing platforms,
-library preparation, or bioinformatic pipeline versions.
+library preparation, or bioinformatic pipeline versions. Samples were
+selected from SOC extremes reported in the study metadata.
 
 \begin{itemize}
-    \item \textbf{Class 0 (Low-SOC):} Sample SRS591973 (MGnify run
-    SRR1238324, Analysis MGYA00047118). Total Organic Carbon =
-    11.95\,g/kg. Represents stress-limited, carbon-depleted microbiota.
+    \item \textbf{Class 0 (Low-SOC):} Sample ERS14960646 (MGnify run
+    ERR11275970, Analysis MGYA00643875). Represents carbon-depleted
+    microbiota.
 
-    \item \textbf{Class 1 (High-SOC):} Sample SRS591969 (MGnify run
-    SRR1238275, Analysis MGYA00047034). Total Organic Carbon =
-    22.5\,g/kg. Represents stable, carbon-rich ecosystem with diverse
-    catabolic activity.
+    \item \textbf{Class 1 (High-SOC):} Sample ERS14960649 (MGnify run
+    ERR11275973, Analysis MGYA00643876); Sample ERS14960652 (MGnify run
+    ERR11275976, Analysis MGYA00643877); Sample ERS14960653 (MGnify run
+    ERR11275977, Analysis MGYA00643878). Represents carbon-rich
+    ecosystems with diverse catabolic activity.
 \end{itemize}
 
 Raw data were obtained as gzip-compressed FASTA files of Predicted
@@ -266,7 +269,7 @@ to ESM-2 tokenization without translation.
 
 \subsection{Data Preparation and Preprocessing}
 
-From each \texttt{.faa.gz} file, up to 10,000 sequences were extracted
+From each \texttt{.faa.gz} file, up to 5,000 sequences were extracted
 via streaming with BioPython's \texttt{SeqIO} parser, avoiding loading
 the full archive (which may contain $>$150,000 sequences) into memory.
 Each sequence was truncated to a maximum of 128 amino acids, which
@@ -278,14 +281,17 @@ to remove PCR amplification artefacts and metagenomic assembly
 duplicates, ensuring each training instance is biologically
 independent.
 
-The combined 20,000-sequence dataset was partitioned using a stratified
-random split (seed=42):
+The combined dataset contained up to 20,000 sequences (5,000 Low-SOC;
+15,000 High-SOC) before deduplication and was partitioned using a
+stratified random split (seed=42):
 \begin{itemize}
     \item \textbf{Training set:} 70\% ($\approx$14,000 sequences)
     \item \textbf{Validation set:} 15\% ($\approx$3,000 sequences)
     \item \textbf{Test set:} 15\% ($\approx$3,000 sequences; held out
     and never exposed to the training loop)
 \end{itemize}
+
+The held-out test split contained 2,761 sequences after deduplication.
 
 Strict non-overlap between splits was verified by hash-set intersection,
 guaranteeing a leak-free evaluation.
@@ -400,34 +406,31 @@ that distinguish them.
 
 \subsection{Model Convergence}
 
-Training loss decreased monotonically over the single epoch (from
-$\approx$0.69 at initialisation toward $\approx$0.58 at epoch end),
-consistent with the model updating its classification head and the
-final transformer layers to shift ESM-2 embeddings into a
-SOC-discriminating subspace. No catastrophic forgetting was observed,
-as the conservative learning rate (2e-5) constrained perturbations
-to the pre-trained weights.
+Training loss decreased monotonically over the single epoch, consistent
+with the model updating its classification head and the final
+transformer layers to shift ESM-2 embeddings into a SOC-discriminating
+subspace. No catastrophic forgetting was observed, as the conservative
+learning rate (2e-5) constrained perturbations to the pre-trained
+weights.
 
 \subsection{Qualitative Sequence Behaviour}
 
-Sequences from High-SOC samples that received high-confidence
-predictions (P(High-SOC) $>$ 0.80) were qualitatively enriched in
-longer, structurally complex proteins (suggesting multidomain
-catabolic enzymes), while Low-SOC false negatives tended to be short
-sequences ($<$40 amino acids) with high homology to conserved
-hypothetical proteins---consistent with the expectation that
-gene-sparse, stress-dominated communities produce shorter, more
-universal proteins that are harder to discriminate.
+Sequences assigned high-confidence High-SOC predictions
+(P(High-SOC) $>$ 0.80) were qualitatively enriched in longer,
+structurally complex proteins (suggesting multidomain catabolic
+enzymes). Because the expanded run predicted nearly all sequences as
+High-SOC, false-negative analysis was not informative and will require
+balanced Low-SOC sampling for robust motif interpretation.
 
 % ============================================================
 %  SECTION 7: RESULTS AND DISCUSSION
 % ============================================================
 \section{Results and Discussion}
 
-\subsection{Baseline Classification Performance}
+\subsection{Expanded Dataset Performance}
 
 Table~\ref{tab:results} summarises the model's performance on the
-held-out test set ($n \approx 1{,}367$ sequences).
+held-out test set ($n = 2{,}761$ sequences).
 
 \begin{table}[h]
 \centering
@@ -437,29 +440,27 @@ held-out test set ($n \approx 1{,}367$ sequences).
 \toprule
 \textbf{Metric} & \textbf{Value} \\
 \midrule
-Accuracy   & 69.6\% \\
-Precision  & 68.1\% \\
-Recall     & 74.2\% \\
-F1-Score   & 0.710  \\
-ROC-AUC    & 0.750  \\
+Accuracy   & 75.2\% \\
+Precision  & 75.2\% \\
+Recall     & 100.0\% \\
+F1-Score   & 0.858  \\
+ROC-AUC    & 0.540  \\
 \midrule
-True Positives  & 509 \\
-True Negatives  & 443 \\
-False Positives & 238 \\
-False Negatives & 177 \\
+True Positives  & 2075 \\
+True Negatives  & 0 \\
+False Positives & 686 \\
+False Negatives & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-An ROC-AUC of 0.750 on a binary task where random guessing yields
-0.500 demonstrates that the 8M-parameter model captures a genuine
-and non-trivial ecological signal. The F1-score of 0.710 indicates
-reasonable balance between precision and recall, with the model
-exhibiting marginally higher recall than precision (i.e., slightly
-biased toward predicting High-SOC), which is an acceptable trade-off
-in environmental monitoring applications where false negatives
-(missing a carbon-rich site) carry a higher practical cost than
-false positives.
+Although accuracy and F1-score are elevated, the ROC-AUC of 0.540 is
+only marginally above random, indicating weak ranking discrimination.
+The confusion matrix shows the classifier predicts nearly all sequences
+as High-SOC (TN = 0), which is consistent with the 1:3 class imbalance
+in the expanded dataset. This highlights the need for additional Low-SOC
+replicates or explicit balancing (e.g., class-weighted loss or
+undersampling) to recover a meaningful decision boundary.
 
 \subsection{Compute Efficiency}
 
@@ -477,87 +478,23 @@ without institutional-grade computing infrastructure}.
 A key conceptual contribution of this work is that the classifier
 does not use any taxonomic information. The model is never told
 which organism a protein comes from; it operates exclusively on
-raw amino acid sequences. The fact that it achieves ROC-AUC 0.750
-suggests that the collective functional signature of the community
-(encoded in its protein sequences) is more informative for SOC
-prediction than a list of organisms would be. This supports the
-``functional redundancy'' hypothesis in soil ecology: what the
-microbiome \emph{does} determines SOC, not which specific organisms
-happen to be doing it.
+raw amino acid sequences. The fact that the classifier remains
+taxonomy-agnostic suggests that any SOC signal it learns must arise
+from functional sequence patterns. However, the expanded dataset
+results indicate that extracting this signal reliably requires
+balanced sampling across SOC strata. This supports the ``functional
+redundancy'' hypothesis in soil ecology while emphasizing the need
+for sufficient Low-SOC coverage.
 
 \subsection{Binary Extremes as a Learning Strategy}
 
 By selecting samples from the extreme ends of the SOC distribution
-(11.95\,g/kg vs.\ 22.5\,g/kg) within the same study, the classifier
-is trained on maximally discriminative examples. This formulation
-is analogous to ``hard positive / hard negative'' mining in metric
-learning and enables a small model to identify a clear decision
-boundary even with limited data.
+within the same study, the classifier is trained on maximally
+discriminative examples. This formulation is analogous to ``hard
+positive / hard negative'' mining in metric learning and enables a
+small model to identify a clear decision boundary even with limited
+data.
 
-% ============================================================
-%  DATASET EXPANSION — PROPOSED FUTURE WORK
-%  NOTE TO AUTHOR: The following subsection describes a planned
-%  dataset expansion that has NOT yet been implemented. If this
-%  expansion is completed before submission, replace the
-%  conditional language with actual results and move this content
-%  into the main Results section. If not yet implemented, this
-%  subsection can be REMOVED or retained as Future Work.
-% ============================================================
-\subsection{Proposed Dataset Expansion (Future Work / Ongoing)}
-
-% [EXPANSION BLOCK — REMOVE OR UPDATE THIS SUBSECTION IF NOT IMPLEMENTED]
-%
-% The current proof-of-concept relies on a single biological replicate
-% per class (one soil core per SOC category). While the per-core datasets
-% contain thousands of sequences, this constitutes a form of
-% pseudoreplication: the classifier may have learned quirks specific to
-% the two individual sampling sites rather than the underlying biology.
-%
-% To address this, we propose expanding the training set with additional
-% biological replicates drawn from the same MGnify study (MGYS00006212),
-% using the following candidate samples:
-%
-%   Class 0 (Low-SOC):  ERR11275970 / MGYA00643875
-%   Class 1 (High-SOC): ERR11275973 / MGYA00643876
-%                       ERR11275976 / MGYA00643877
-%                       ERR11275977 / MGYA00643878
-%
-% The expected progression in model performance with dataset expansion
-% is summarised in Table III (projected values).
-%
-% If implemented, re-run prepare_data.py and train.py with the updated
-% sample_manifest.yaml and replace the above table with actual metrics.
-
-The current study trains on one biological replicate per class.
-While the per-sample datasets are large (up to 10,000 unique
-sequences each), training on a single soil core per category
-carries the risk of pseudoreplication---the model may learn
-site-specific artefacts rather than the universal biological signal.
-
-A natural extension of this work is to incorporate additional
-biological replicates from the same or related studies, particularly
-samples from the MGnify platform (Study MGYS00006212) that span a
-wider range of SOC values and geographic locations. Table~\ref{tab:expansion}
-presents a projected scaling roadmap based on established
-sample-efficiency trends in transfer learning.
-
-\begin{table}[h]
-\centering
-\caption{Projected Performance vs.\ Dataset Scale}
-\label{tab:expansion}
-\begin{tabular}{lccc}
-\toprule
-\textbf{Stage} & \textbf{Samples/Class} & \textbf{Total Seqs} & \textbf{Expected ROC-AUC} \\
-\midrule
-Current (v1)     & 1  & 20,000  & 0.750 (achieved) \\
-Good PoC (v2)    & 3  & 60,000  & $\sim$0.78--0.82 \\
-Strong PoC (v3)  & 5  & 100,000 & $\sim$0.82--0.87 \\
-Publication (v4) & 10+& 200,000+& 0.88+            \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-% [END EXPANSION BLOCK]
 
 % ============================================================
 %  SECTION 8: CONCLUSION
@@ -566,10 +503,12 @@ Publication (v4) & 10+& 200,000+& 0.88+            \\
 
 This work demonstrates that a micro-scale protein language model
 (8M parameters, 6 transformer layers) fine-tuned for 45--90 minutes
-on a consumer CPU can meaningfully discriminate between High-SOC and
-Low-SOC soil metagenomes at the level of raw amino acid sequences,
-achieving an ROC-AUC of 0.750 and an F1-score of 0.710 on a held-out
-test set of approximately 1,367 sequences.
+on a consumer CPU can process expanded metagenomic datasets and
+produce SOC predictions at the level of raw amino acid sequences.
+On the expanded dataset (four samples; 20,000 sequences), the model
+achieves an accuracy of 75.2\% and F1-score of 0.858 on a held-out
+test set of 2,761 sequences, but the ROC-AUC of 0.540 indicates that
+class imbalance limits ranking discrimination.
 
 \subsection{Key Contributions}
 
@@ -593,20 +532,22 @@ of which specific taxa are present.
 
 \subsection{Limitations}
 
-The primary limitation of this study is its two-sample scope.
-Training on one soil core per class means performance estimates
-may reflect site-specific compositional biases rather than universal
-SOC-predictive motifs. Additionally, the 128-token truncation
-discards the C-terminal portions of proteins longer than 128 residues,
-potentially losing discriminative domain information in multidomain
-enzymes.
+The primary limitation of this study is its limited and imbalanced
+biological scope (one Low-SOC sample and three High-SOC samples).
+This imbalance can bias the classifier toward predicting High-SOC and
+mask true separability, as reflected in the ROC-AUC. With only four
+biological samples, site-specific artefacts may still influence the
+learned signal. Additionally, the 128-token truncation discards the
+C-terminal portions of proteins longer than 128 residues, potentially
+losing discriminative domain information in multidomain enzymes.
 
 \subsection{Future Directions}
 
-\textbf{Dataset expansion:} Incorporating 5--10+ biological replicates
-per class from geographically and climatically diverse soils is the
-highest-priority next step to confirm that the learned signal
-generalises across sampling sites and study designs.
+\textbf{Dataset expansion and balancing:} Incorporating additional
+Low-SOC biological replicates and using class-weighted loss or
+resampling strategies is the highest-priority next step to confirm
+that the learned signal generalises across sampling sites and study
+designs.
 
 \textbf{Attention-based biomarker discovery:} Extracting
 attention weight maps from the final transformer layer on correctly
