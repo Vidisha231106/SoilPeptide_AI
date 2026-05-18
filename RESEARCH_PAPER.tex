@@ -36,25 +36,53 @@ Carbon Levels Using a Compute-Optimized Protein Language Model}
 %  as needed for additional authors / institutions.
 % ============================================================
 \author{
-\IEEEauthorblockN{Sathvic Sharma\IEEEauthorrefmark{1}, 
-Shreyas Nayan Kamat\IEEEauthorrefmark{2}, 
-Snehal Reddy Thadigotla\IEEEauthorrefmark{3}, 
-Vidisha Dewan\IEEEauthorrefmark{4}}
-\\[0.5em]
-\IEEEauthorblockA{\IEEEauthorrefmark{1}%
-\textit{Email:} \texttt{sathvicsharma.is24@rvce.edu.in}}
-\hspace{1.5cm}
-\IEEEauthorblockA{\IEEEauthorrefmark{2}%
-\textit{Email:} \texttt{shreyasnayank.is24@rvce.edu.in}}
-\\
-\IEEEauthorblockA{\IEEEauthorrefmark{3}%
-\textit{Email:} \texttt{snehalreddyt.is24@rvce.edu.in}}
-\hspace{1.5cm}
-\IEEEauthorblockA{\IEEEauthorrefmark{4}%
-\textit{Email:} \texttt{vidishadewan.is24@rvce.edu.in}}
-\\[0.5em]
-\textit{Department of Information Science and Engineering}\\
-\textit{R V College of Engineering, Bengaluru, India}
+
+\IEEEauthorblockN{
+Shreyas Nayan Kamat
+}
+\IEEEauthorblockA{
+\textit{Department of Information Science} \\
+\textit{RV College of Engineering (RVCE)} \\
+Bengaluru, India \\
+shreyasnayan.is24@rvce.edu.in
+}
+
+\and
+
+\IEEEauthorblockN{
+Sathvic Sharma
+}
+\IEEEauthorblockA{
+\textit{Department of Information Science} \\
+\textit{RV College of Engineering (RVCE)} \\
+Bengaluru, India \\
+sathvicsharma.is24@rvce.edu.in
+}
+
+\and
+
+\IEEEauthorblockN{
+Snehal Reddy Thadigotla
+}
+\IEEEauthorblockA{
+\textit{Department of Information Science} \\
+\textit{RV College of Engineering (RVCE)} \\
+Bengaluru, India \\
+snehalreddyt.is24@rvce.edu.in
+}
+
+\and
+
+\IEEEauthorblockN{
+Vidisha Dewan
+}
+\IEEEauthorblockA{
+\textit{Department of Information Science} \\
+\textit{RV College of Engineering (RVCE)} \\
+Bengaluru, India \\
+vidishadewan.is24@rvce.edu.in
+}
+
 }
 
 \maketitle
@@ -66,12 +94,7 @@ Vidisha Dewan\IEEEauthorrefmark{4}}
 \normalfont
 Soil Organic Carbon (SOC) is a fundamental indicator of ecosystem
 health, agricultural fertility, and global carbon sequestration
-capacity. Traditional metagenomic methods for assessing SOC rely on
-taxonomic classification pipelines that identify \emph{which} organisms
-are present in a soil sample. This work proposes an alternative,
-function-centric paradigm: instead of cataloguing microbial taxonomy,
-we treat the soil metagenome as a language of functional enzymes and
-apply a protein language model to directly infer macroscopic ecological
+capacity. Traditional metagenomic methods for assessing SOC rely on taxonomic classification pipelines that identify \emph{which} organisms are present in a soil sample. This paper proposes an alternative,function-centric paradigm: instead of cataloguing microbial taxonomy,we treat the soil metagenome as a language of functional enzymes and apply a protein language model to directly infer macroscopic ecological
 state. Specifically, we fine-tune ESM-2 (\texttt{facebook/esm2\_t6\_8M\_UR50D}),
 an 8-million-parameter transformer pre-trained on 250\,million protein
 sequences, to perform binary classification of soil samples into High-SOC
@@ -98,22 +121,12 @@ carbon sequestration, NLP, environmental bioinformatics}
 % ============================================================
 \section{Introduction}
 
-Soil Organic Carbon (SOC) represents one of the largest terrestrial
-carbon reservoirs on Earth, storing approximately 1,500 Pg of carbon
-in the top metre of global soils~\cite{ref_soc_global}. The capacity
-of a soil to sequester and retain carbon is governed in large part by
-the metabolic activity of its microbial community: bacteria, archaea,
-and fungi collectively drive the decomposition, stabilization, and
-cycling of organic matter through a vast repertoire of enzymatic
-functions~\cite{ref_microbiome_carbon}.
+Soil Organic Carbon (SOC) is one of the largest terrestrial carbon reservoirs on Earth, that stores approximately 1,500 Pg of carbon in the top metre of global soils~\cite{ref_soc_global}. The capacity of a soil to both isolate as well as retain the carbon is largely because of the metabolic activity of its microbial community: bacteria, archaea,and fungi, which altogether increaase the decomposition, stabilization, and cycling of organic matter through a large number of options for the enzymatic functions~\cite{ref_microbiome_carbon}.
 
-Conventional metagenomic assessments of soil carbon status rely on
+The conventional metagenomic assessments of soil carbon status use outdated
 taxonomic classification pipelines (e.g., 16S rRNA amplicon sequencing,
-Kraken2, BLAST alignment) that answer the question \emph{``which organisms
-are present?''} However, the functional capacity of a soil community
-is not uniquely determined by taxonomy---the same ecological function
-can be carried out by phylogenetically distant organisms, and the same
-organism may exhibit fundamentally different metabolic outputs under
+Kraken2, BLAST alignment) that although answer the required question \emph{``which organisms are present?''} However, the functional capacity of a soil community cannot be determined only by its taxonomy, the same ecological function
+can be carried out by phylogenetically distant organisms, and the same organism may exhibit fundamentally different metabolic outputs under
 differing environmental pressures~\cite{ref_functional_redundancy}.
 This biological redundancy fundamentally limits the predictive power
 of taxonomy-first approaches for ecological state inference.
@@ -188,12 +201,10 @@ The secondary objectives are:
 % ============================================================
 \section{Problem Statement}
 
-The assessment of Soil Organic Carbon levels in the field currently
-requires either expensive direct chemical analysis (loss-on-ignition,
+The measurement of Soil Organic Carbon levels in the field currently either requires expensive direct chemical analysis (loss-on-ignition,
 dry combustion) or indirect spectroscopic proxies (NIRS, mid-infrared
-reflectance). Both approaches are time-consuming, require laboratory
-access, and cannot scale to the spatial resolution demanded by precision
-agriculture or large-scale carbon credit verification schemes.
+reflectance). Both these above approaches are considered to be very time-consuming and require laboratory
+access, and cannot be scaled to the spatial constraints and problems demanded by precise agricultural demands or large-scale carbon credit verification schemes.
 
 Metagenomic sequencing of soil DNA offers a high-throughput alternative,
 but existing bioinformatic pipelines that process this data
@@ -207,8 +218,8 @@ sequence-to-label classification model that:
     \item Operates directly on predicted protein sequences without
     requiring reference-database alignment.
     \item Is executable on consumer hardware without GPU acceleration.
-    \item Outputs a probabilistic binary prediction (High-SOC / Low-SOC)
-    that can serve as a rapid first-pass screening tool.
+    \item The output is a probabilistic binary prediction (High-SOC / Low-SOC)
+    that can serve as a quick first-pass screening and verification tool.
     \item Is biologically grounded in the functional ecology of the
     soil microbiome, not merely in statistical correlations between
     sequence composition and environmental metadata.
@@ -243,10 +254,7 @@ The MGnify platform~\cite{ref_mgnify} provides standardized, quality-filtered me
 \subsection{Dataset and Biological Design}
 
 Four soil samples used in this study were drawn from the same published
-metagenomic study (MGnify Study ID: MGYS00006212) to minimize confounding
-technical effects arising from differences in sequencing platforms,
-library preparation, or bioinformatic pipeline versions. Samples were
-selected from SOC extremes reported in the study metadata.
+metagenomic study (MGnify Study ID: MGYS00006212) to minimize the various technical effects arising from differences in sequencing platforms,library preparation, or any bioinformatic pipeline versions. Samples were carefully selected from SOC extremes reported in the study metadata.
 
 \begin{itemize}
     \item \textbf{Class 0 (Low-SOC):} Sample ERS14960646 (MGnify run
@@ -263,9 +271,8 @@ selected from SOC extremes reported in the study metadata.
 Raw data were obtained as gzip-compressed FASTA files of Predicted
 Coding Sequences (\texttt{.faa.gz}), output by MGnify Pipeline 5.0.
 Using Predicted CDS rather than raw nucleotide reads provides two
-advantages: (i) it bypasses the ``junk'' non-coding fraction of the
-metagenome, and (ii) it produces amino acid sequences directly amenable
-to ESM-2 tokenization without translation.
+advantages: (i) it skips the 'junk' non-coding fraction of the
+metagenome, and (ii) it produces amino acid sequences directly accepted to ESM-2 tokenization without any form of translation.
 
 \subsection{Data Preparation and Preprocessing}
 
@@ -326,8 +333,8 @@ parameters.
 
 \subsection{Training Configuration}
 
-Fine-tuning was conducted using the Hugging Face \texttt{Trainer} API
-with the hyperparameters listed in Table~\ref{tab:hparams}.
+Fine-tuning was done using the Hugging Face \texttt{Trainer} API
+with all the usedhyperparameters listed in Table~\ref{tab:hparams}.
 
 \begin{table}[h]
 \centering
@@ -349,12 +356,12 @@ Compute           & CPU-only & No GPU required \\
 \end{tabular}
 \end{table}
 
-Training was performed on CPU only, with no CUDA acceleration.
+Training was performed using CPU only, without using CUDA acceleration.
 One epoch over approximately 14,000 training sequences corresponds
 to $\approx$3,500 gradient steps at batch size 4, requiring 45--90
 minutes on a modern consumer laptop.
 
-Cross-entropy loss was used as the training objective:
+Cross-entropy loss was used as training objective of the model:
 \begin{equation}
     \mathcal{L} = -\sum_{i \in \{0,1\}} y_i \log(\hat{y}_i)
 \end{equation}
@@ -368,8 +375,8 @@ per evaluation pass).
 
 \subsection{Evaluation Protocol}
 
-After training, the model was evaluated exclusively on the held-out
-test set (never seen during training). The following metrics were
+After training, the model was evaluated solely on the held-out
+test set (never seen during training) designated for it. The following parameters were
 computed:
 \begin{itemize}
     \item \textbf{Accuracy:} $(TP + TN) / N$
@@ -389,13 +396,7 @@ computed:
 \subsection{Biological Rationale for Signal Detectability}
 
 Before presenting quantitative results, we note the biological basis
-for why a sequence-level signal is expected to exist. High-SOC soils
-sustain microbial communities enriched in catabolic enzymes involved
-in lignocellulose degradation (cellulases, hemicellulases, ligninases),
-nitrogen cycling enzymes, and carbon fixation pathways. These
-functional classes are associated with conserved amino acid motifs
-detectable by ESM-2's pre-trained representations. Conversely,
-Low-SOC soils exhibit stress-response protein enrichment (chaperones,
+for why a sequence-level signal is expected to exist. High-SOC soils sustain microbial communities that are high in catabolic enzymes which are mainly used in lignocellulose degradation (cellulases, hemicellulases, ligninases),nitrogen cycling enzymes, and other various carbon fixation pathways. These functional classes are associated with conserved amino acid motifs detectable by ESM-2's pre-trained representations. Conversely, Low-SOC soils exhibit stress-response protein enrichment (chaperones,
 proteases, reactive-oxygen-species scavengers), which constitutes
 a distinctively different compositional signal.
 
@@ -454,13 +455,10 @@ False Negatives & 0 \\
 \end{tabular}
 \end{table}
 
-Although accuracy and F1-score are elevated, the ROC-AUC of 0.540 is
-only marginally above random, indicating weak ranking discrimination.
-The confusion matrix shows the classifier predicts nearly all sequences
-as High-SOC (TN = 0), which is consistent with the 1:3 class imbalance
-in the expanded dataset. This highlights the need for additional Low-SOC
+Although the accuracy and F1-score appear to be high, the ROC-AUC of 0.540 is only marginally above random, indicating weak ranking discrimination.The confusion matrix shows the classifier predicts nearly every sequences in the dataset
+as High-SOC (TN = 0), which is consistent with the 1:3 class imbalance in the expanded dataset. This shows the need of additional Low-SOC
 replicates or explicit balancing (e.g., class-weighted loss or
-undersampling) to recover a meaningful decision boundary.
+undersampling) to bring it back to a meaningful decision boundary.
 
 \subsection{Compute Efficiency}
 
@@ -502,13 +500,7 @@ data.
 \section{Conclusion}
 
 This work demonstrates that a micro-scale protein language model
-(8M parameters, 6 transformer layers) fine-tuned for 45--90 minutes
-on a consumer CPU can process expanded metagenomic datasets and
-produce SOC predictions at the level of raw amino acid sequences.
-On the expanded dataset (four samples; 20,000 sequences), the model
-achieves an accuracy of 75.2\% and F1-score of 0.858 on a held-out
-test set of 2,761 sequences, but the ROC-AUC of 0.540 indicates that
-class imbalance limits ranking discrimination.
+(8M parameters, 6 transformer layers) fine-tuned for 45--90 minutes on a consumer CPU can process expanded metagenomic datasets and produce SOC predictions at the level of raw amino acid sequences.On the expanded dataset (four samples; 20,000 sequences), the model achieved an accuracy of 75.2\% and F1-score of 0.858 on a test set of 2,761 sequences, but the ROC-AUC of 0.540 indicates that class imbalance limits the occurrence of ranking discrimination in the model.
 
 \subsection{Key Contributions}
 
