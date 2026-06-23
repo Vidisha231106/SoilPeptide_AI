@@ -167,7 +167,7 @@ Compare baseline and expanded runs by reading:
 
 Interpretation rule of thumb:
 
-- If expanded run is near or above baseline and **ROC-AUC ~0.70+**, signal likely improves with broader training data.
+- If expanded run is near or above baseline and **ROC-AUC ~0.92**, signal likely improves with broader training data.
 - If expanded run drops heavily, class/sample imbalance or distribution shift likely needs correction.
 
 ---

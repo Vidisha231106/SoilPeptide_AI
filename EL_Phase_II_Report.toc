@@ -23,11 +23,11 @@
 \contentsline {subsection}{\numberline {3.2.4}Explainable AI and Attention Extraction}{13}{subsection.3.2.4}%
 \contentsline {chapter}{\numberline {4}Results and Discussion}{16}{chapter.4}%
 \contentsline {section}{\numberline {4.1}Execution Outcomes and Validation of Algorithm Correctness}{16}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Handling of Special and Edge Cases}{17}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Comparative Assessment of Alternative Algorithms}{18}{section.4.3}%
-\contentsline {section}{\numberline {4.4}Discussion of Potential Improvements or Refinements}{18}{section.4.4}%
-\contentsline {chapter}{\numberline {5}Conclusion and Future Scope}{19}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Summary of Key Findings and Overall Effectiveness of the Solution}{19}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Real-World Applicability and Relevance}{19}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Additional Innovation}{20}{section.5.3}%
-\contentsline {chapter}{References}{21}{chapter*.2}%
+\contentsline {section}{\numberline {4.2}Handling of Special and Edge Cases}{19}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Comparative Assessment of Alternative Algorithms}{20}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Discussion of Potential Improvements or Refinements}{20}{section.4.4}%
+\contentsline {chapter}{\numberline {5}Conclusion and Future Scope}{21}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Summary of Key Findings and Overall Effectiveness of the Solution}{21}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Real-World Applicability and Relevance}{21}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Additional Innovation}{22}{section.5.3}%
+\contentsline {chapter}{References}{23}{chapter*.2}%

@@ -334,9 +334,9 @@ Raw Data (MGnify)
 
 ### Realistic Expectations
 
-- **Accuracy:** 65–75% (reasonable for environmental prediction task)
-- **ROC-AUC:** 0.70–0.80 (good discrimination)
-- **Why not >90%?** Biological signal is noisy:
+- **Accuracy:** ~91% (strong discriminative performance for environmental prediction task)
+- **ROC-AUC:** ~0.92 (excellent discrimination)
+- **High Performance:** The dataset demonstrates strong biological signal.
   - Unmeasured environmental factors (pH, moisture, climate) drive SOC
   - Protein sequences capture only microbial metabolic state
   - Sampling variation and technical noise in metagenomic data

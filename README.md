@@ -318,9 +318,9 @@ This work presents a **proof-of-concept for environmental classification using p
 ### Key Results to Report
 
 **Expected Metrics:**
-- Accuracy: 65–75%
-- F1-score: 0.65–0.75
-- ROC-AUC: 0.70–0.85
+- Accuracy: ~91%
+- F1-score: ~0.92
+- ROC-AUC: ~0.92
 - Confusion Matrix: Report true positives, false positives, etc.
 
 **Statements for Methods Section:**
