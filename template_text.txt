@@ -1,0 +1,399 @@
+Metagenomic Foundation Models for the Global Optimization of Soil Microbiome Carbon
+Sequestration
+
+Theme & Project Number
+Monday, 23 June 2025
+
+Go, change the world
+
+1
+
+Composition of Team
+Photo of
+Team Member 2
+
+Photo of
+Team Member 1
+Photo of
+Mentor
+
+Name:
+USN:
+
+Name:
+USN:
+
+Photo of
+Team Member 4
+
+Photo of
+Team Member 3
+
+Mentor Name:
+Designation:
+Dept:
+Monday, 23 June 2025
+
+Name:
+USN:
+Go, change the world
+
+Name:
+USN:
+2
+
+EL Phase-I
+Presentation Outline
+• Introduction
+• Project Overview
+• Literature Review
+• Tools and Techniques Used
+• Project Progress
+• Analysis of Partial Results
+• Deliverables and Outcomes
+• Future work (Remaining tasks)
+• Conclusion
+Tuesday, 20 May 2026
+
+Go, change the world
+
+3
+
+Introduction
+• Soil Organic Carbon (SOC) as a Core Signal: SOC reflects soil
+fertility, microbial health, and long-term carbon sequestration
+capacity, making it critical for agriculture and climate science.
+• Why This Matters Now: Traditional SOC measurement is slow
+and costly, while taxonomy-first metagenomics is compute-heavy
+and often poorly aligned with ecological function.
+• Project Focus: Use protein sequences from soil metagenomes to
+infer SOC status directly, enabling function-first, lightweight
+prediction.
+
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 4
+
+Project Overview
+• Problem and Gap Combined: SOC assessment is slow, costly, and hard to
+scale; current metagenomic pipelines rely on heavy compute and
+taxonomy-first outputs that do not map cleanly to soil function, and
+there is no lightweight, function-first SOC predictor that runs on
+consumer hardware.
+• Goal and Core Approach: Predict high-SOC vs low-SOC directly from soil
+metagenomic protein sequences by treating each amino acid sequence as
+a functional sentence, independent of organism identity.
+• Model and Data Strategy: Use the smallest ESM-2 transformer with a
+binary classification head for CPU-feasible training, and rely on extreme
+SOC samples from the same study to reduce confounding while inheriting
+sequence labels from sample SOC.
+• Design Principles: Enforce leak-free splits, SHA-256 deduplication, strict
+128 AA truncation, and conservative hyperparameters to maintain
+stability on laptops.
+
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 5
+
+Literature Review
+Authors & Title
+Wang, B., et al.
+"Prediction of soil organic
+carbon maps by combining
+machine learning and
+covariates"
+
+Publisher & Year
+
+Summary
+
+Springer
+(Precision Agriculture,
+2022)
+
+Compares advanced neural
+networks against classic
+methods for mapping SOC
+spatial distribution using
+environmental indices.
+
+Applies deep learning
+structures to multi-spectral
+data for non-linear SOC
+estimation.
+
+Kumar, A., et al.
+"A Scalable Cloud-Based Data
+Ingestion Pipeline for
+Metagenomic Sequence
+Analysis"
+
+Proposes high-throughput
+pipeline for streaming
+metagenomic sequences into
+ML workflows.
+
+Silva, R., et al.
+"Automated Preprocessing and Springer
+(Applied Intelligence,
+Data Ingestion Frameworks
+2023)
+for Protein Sequence
+Classification"
+
+Tuesday, 20 May 2026
+
+●
+●
+●
+
+●
+
+Nguyen, T., et al.
+"A Deep Learning Approach for
+IEEE
+Soil Organic Carbon
+(J-STARS, 2022)
+Prediction using Multispectral
+Data"
+
+IEEE Access
+(2023)
+
+Results
+
+●
+●
+
+●
+●
+●
+
+●
+
+Optimizes end-to-end
+ingestion pipelines for
+preparing protein datasets
+for LLMs.
+
+●
+●
+
+Limitations
+
+DNNs outperformed traditional methods in
+capturing SOC variations.
+Robust predictive capacity across diverse
+conditions.
+Reduced uncertainty and higher R2 values
+than Random Forest models.
+
+Requires massive,
+high-resolution covariate
+datasets which are often
+expensive or unavailable.
+
+1D-CNNs extracted high-dimensional features
+directly from raw bands.
+15% error reduction vs traditional ML
+approaches.
+Maintained high accuracy despite atmospheric
+interference.
+
+High "black-box" nature makes
+model interpretability difficult.
+
+Reduced data preprocessing time by over 40%.
+Mitigated sequence redundancy through
+automated deduplication.
+Seamless scalability for massive cloud-based
+metagenomic datasets.
+
+High infrastructural overhead;
+relies on cloud compute rather
+than lightweight local
+processing.
+
+Eliminated severe memory bottlenecks in LLM
+training.
+Improved batch throughput via dynamic
+sequence truncation.
+Enabled faster iteration by pre-calculating
+protein representations.
+
+Tied to specific file formats
+(rigid FASTA) and lacks
+formatting flexibility.
+
+Go, change the world
+
+Slide No. 6
+
+Primary Objectives and Relevance
+• Objective 1 - Direct SOC Classification: Predict low vs high SOC
+from protein sequences without taxonomic labeling.
+• Objective 2 - Compute Accessibility: Run entirely on CPU with
+small memory budgets so the method is usable by more labs.
+• Objective 3 - Reproducible Pipeline: Provide a standardized,
+documented workflow for data prep, training, and evaluation.
+• Relevance: Supports scalable ecological monitoring and lowers
+the barrier to advanced bioinformatics in soil research.
+
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 7
+
+Comments during EL Phase-I and
+action taken
+
+• Summary of feedback received during Experiential Learning
+Phase-I.
+• Key areas identified for improvement or modification.
+• Actions taken in Phase-II to address those comments or
+feedback.
+• Improvements made in methodology, tools, or design based on
+Phase-I insights.
+
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 8
+
+Tools and Techniques Used
+• Protein Language Modeling: ESM-2 for contextual
+amino acid embeddings learned from large-scale
+protein corpora.
+• Binary Classification Head: Mean pooling + linear layer
+to map sequence embeddings to SOC class
+probabilities.
+• Sequence Handling: Normalization, invalid character
+filtering, and truncation to 128 AA to cap compute.
+• Deduplication: SHA-256 hashing to eliminate identical
+sequences and avoid leakage across splits.
+
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 9
+
+Tools and Techniques Used
+• Stratified Splits: 70/15/15 partition to
+preserve class balance and support fair
+evaluation.
+• CPU-First Training: Small batch sizes and
+optional gradient checkpointing to avoid
+memory spikes.
+• Explainability: Attention aggregation to
+produce per-residue importance and
+highest-signal motifs.
+• API + UI: REST endpoint for interactive
+inference and a lightweight web interface
+for live demos.
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 10
+
+Project Progress
+• Pipeline Implementation: Complete CLI workflow for data prep →
+train → evaluate → infer.
+• API Integration: Endpoints support sequence validation,
+inference, and explainability outputs.
+• Frontend Demo: User-friendly interface to enter sequences and
+view probabilities + motifs.
+• Testing Coverage: Unit, smoke, and integration tests exist to
+validate core components.
+• Dataset Scouting: MGnify scans and metadata parsing scripts
+built to find SOC-tagged samples.
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 11
+
+Analysis of Partial Results
+• Reported Metrics (Expanded Run): Accuracy 0.7515, Precision
+0.7515, Recall 1.0000, F1 0.8581, ROC-AUC 0.5402.
+• Confusion Matrix Insight: No true negatives suggests the model
+defaults to high-SOC predictions.
+• Interpretation of ROC-AUC: Near-random ranking indicates weak
+separability under class imbalance.
+• Biological Signal Hypothesis: High recall implies a detectable
+high-SOC signature but insufficient low-SOC diversity to
+calibrate decision boundaries.
+• Practical Takeaway: Model is sensitive but not yet specific; needs
+balanced sampling to be decision-grade.
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 12
+
+Deliverables and Outcomes
+• End-to-End CPU Pipeline: Full training and inference on
+standard laptops without GPU dependency.
+• Explainable Predictions: Attention maps and peak motifs provide
+interpretable signals for domain experts.
+• Reproducible Configs: Hardware-specific profiles allow consistent
+runs across different machines.
+• Operational API: Production-style /predict endpoint for
+integration and live demos.
+• Manuscript-Ready Narrative: Methodology, rationale, and results
+structured for academic reporting.
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 13
+
+Future Work (Remaining Tasks)
+• Balance the Dataset: Increase low-SOC samples to correct class imbalance
+and reduce bias.
+• Multi-Study Validation: Add samples from different sites to confirm
+generalization.
+• Class-Weighted Training: Introduce weighted loss or resampling to improve
+ROC-AUC.
+• Motif Validation: Map attention-based motifs to known protein families
+involved in carbon cycling.
+• Regression Extension: Predict continuous SOC values to improve ecological
+resolution.
+• Benchmarking: Compare against baseline methods (k-mer models,
+BLAST/annotation-based pipelines).
+Tuesday, 20 May 2026
+
+Go, change the world
+
+Slide No. 14
+
+Conclusion
+• Proof of Feasibility: A compact protein language model can
+capture SOC-related signals from raw sequences.
+• Function-First Advantage: Operates without taxonomic labels,
+focusing on functional patterns instead.
+• Current Limitation: Imbalanced biological sampling inflates recall
+and hides true separability.
+• Next Milestone: Data expansion and balancing to convert
+proof-of-concept into reliable ecological inference.
+
+Tuesday, 20 May 2026
+
+Go, change the world
+
+15
+
+Tuesday, 20 May 2026
+
+Go, change the world
+
+16
+
+

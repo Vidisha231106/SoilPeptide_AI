@@ -1,141 +1,179 @@
 """
 InterPro biological context lookup.
-Tries the live EBI InterPro API first; falls back to a curated local dict.
+Uses EBI InterProScan to run real sequence scanning.
 """
 from __future__ import annotations
 
-import httpx
 import asyncio
+import os
 from typing import Optional
 
-# ── Curated fallback knowledge base ──
-# Keys are substrings that might appear in common soil enzyme motifs
-_FALLBACK_DB: dict[str, dict] = {
-    "DEFAULT": {
-        "family_name":      "Soil Metagenome-Derived Protein",
-        "accession":        "—",
-        "biological_role":  "Microbial decomposer or nutrient cycling enzyme",
-        "carbon_connection": (
-            "Metagenomics-derived proteins from high-SOC soils commonly include "
-            "enzymes involved in lignocellulose degradation, carbon fixation, and "
-            "humus formation. The model's attention pattern on this region suggests "
-            "functional similarity to known carbon-cycling microbial proteins."
-        ),
-        "interpro_url": "https://www.ebi.ac.uk/interpro/",
-    },
-    "GH": {
-        "family_name":      "Glycoside Hydrolase Family",
-        "accession":        "IPR000722",
-        "biological_role":  "Enzymatic breakdown of complex plant polysaccharides",
-        "carbon_connection": (
-            "Glycoside hydrolases are the primary enzymes responsible for breaking down "
-            "plant-derived lignocellulose into smaller carbon compounds. In high-SOC soils, "
-            "GH activity drives the transformation of fresh plant litter into stable, "
-            "long-lived soil organic matter — a key step in biological carbon sequestration."
-        ),
-        "interpro_url": "https://www.ebi.ac.uk/interpro/entry/InterPro/IPR000722/",
-    },
-    "ATPase": {
-        "family_name":      "AAA+ ATPase Domain",
-        "accession":        "IPR003593",
-        "biological_role":  "Energy-dependent protein remodelling and cellular regulation",
-        "carbon_connection": (
-            "AAA+ ATPases in soil microbes power the active decomposition machinery. "
-            "Their presence indicates metabolically active microbial communities, "
-            "which correlate with high rates of organic carbon turnover and sequestration."
-        ),
-        "interpro_url": "https://www.ebi.ac.uk/interpro/entry/InterPro/IPR003593/",
-    },
-    "PAS": {
-        "family_name":      "PAS Domain Sensor Protein",
-        "accession":        "IPR000014",
-        "biological_role":  "Environmental signal sensing in soil bacteria",
-        "carbon_connection": (
-            "PAS-domain proteins allow soil bacteria to sense oxygen, redox potential, "
-            "and carbon availability. Their prevalence in high-SOC metagenomes suggests "
-            "active microbial regulation of carbon-sequestering metabolic pathways."
-        ),
-        "interpro_url": "https://www.ebi.ac.uk/interpro/entry/InterPro/IPR000014/",
-    },
-    "RuBisCO": {
-        "family_name":      "RuBisCO (Ribulose-bisphosphate carboxylase)",
-        "accession":        "IPR000685",
-        "biological_role":  "Primary CO₂ fixation enzyme in photosynthetic organisms",
-        "carbon_connection": (
-            "RuBisCO-like sequences in soil metagenomes indicate the presence of "
-            "autotrophic or chemolithotrophic microbes actively fixing atmospheric CO₂ "
-            "directly into soil biomass — a direct biological carbon sequestration pathway."
-        ),
-        "interpro_url": "https://www.ebi.ac.uk/interpro/entry/InterPro/IPR000685/",
-    },
-}
-
-INTERPRO_SEARCH_URL = "https://www.ebi.ac.uk/interpro/api/protein/UniProt/?search={seq}&format=json"
-EBI_TIMEOUT_SECONDS = 6.0
+import httpx
+IPRSCAN_BASE_URL = "https://www.ebi.ac.uk/Tools/services/rest/iprscan5"
+IPRSCAN_RUN_URL = f"{IPRSCAN_BASE_URL}/run"
+IPRSCAN_STATUS_URL = f"{IPRSCAN_BASE_URL}/status/{{job_id}}"
+IPRSCAN_RESULT_URL = f"{IPRSCAN_BASE_URL}/result/{{job_id}}/json"
+EBI_TIMEOUT_SECONDS = float(os.getenv("INTERPROSCAN_HTTP_TIMEOUT", "30"))
+IPRSCAN_POLL_SECONDS = float(os.getenv("INTERPROSCAN_POLL_SECONDS", "1.0"))
+IPRSCAN_JOB_TIMEOUT_SECONDS = float(os.getenv("INTERPROSCAN_JOB_TIMEOUT", "120"))
 
 
-async def lookup_motif(motif: str) -> dict:
+async def lookup_sequence(sequence: str) -> Optional[dict]:
     """
-    Look up a motif string against InterPro.
-    Returns a biological context dict.
+    Scan a full protein sequence with InterProScan.
+    Returns a biological context dict or None if no match.
     """
-    # Try live API first
+    if not sequence:
+        return None
+
     try:
-        result = await _query_interpro_api(motif)
-        if result:
-            return result
+        data = await _run_interproscan(sequence)
     except Exception:
-        pass
+        return None
 
-    # Fallback: keyword match in local DB
-    motif_upper = motif.upper()
-    for key, entry in _FALLBACK_DB.items():
-        if key != "DEFAULT" and key in motif_upper:
-            return entry
+    if not data:
+        return None
 
-    return _FALLBACK_DB["DEFAULT"]
+    hit = _extract_primary_hit(data)
+    if not hit:
+        return None
+
+    return _build_context(hit)
 
 
-async def _query_interpro_api(motif: str) -> Optional[dict]:
-    """
-    Query the EBI InterPro sequence search API for the given motif.
-    Returns a structured dict or None if no useful result.
-    """
-    url = INTERPRO_SEARCH_URL.format(seq=motif)
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _env_list(name: str) -> list[str] | None:
+    raw = os.getenv(name)
+    if not raw:
+        return None
+    items = [item.strip() for item in raw.split(",") if item.strip()]
+    return items or None
+
+
+async def _run_interproscan(sequence: str) -> Optional[dict]:
+    data = {
+        "sequence": sequence,
+        "stype": "p",
+        "goterms": str(_env_bool("INTERPROSCAN_GOTERMS", True)).lower(),
+        "pathways": str(_env_bool("INTERPROSCAN_PATHWAYS", True)).lower(),
+    }
+
+    appl = _env_list("INTERPROSCAN_APPL")
+    if appl:
+        data["appl"] = ",".join(appl)
+
+    email = os.getenv("INTERPROSCAN_EMAIL")
+    if email:
+        data["email"] = email
+
     async with httpx.AsyncClient(timeout=EBI_TIMEOUT_SECONDS) as client:
-        resp = await client.get(url, headers={"Accept": "application/json"})
-        if resp.status_code != 200:
+        submit = await client.post(IPRSCAN_RUN_URL, data=data)
+        if submit.status_code != 200:
             return None
 
-        data = resp.json()
-        results = data.get("results", [])
-        if not results:
+        job_id = submit.text.strip()
+        if not job_id:
             return None
 
-        # Take the first result's metadata
-        first   = results[0]
-        meta    = first.get("metadata", {})
-        acc     = meta.get("accession", "")
-        name    = meta.get("name", {})
-        fname   = name.get("name", "") if isinstance(name, dict) else str(name)
-        go_terms = meta.get("go_terms", [])
+        finished = await _wait_for_job(client, job_id)
+        if not finished:
+            return None
 
-        bio_role = "Unknown"
-        for go in go_terms:
-            if go.get("category", {}).get("code") == "F":
-                bio_role = go.get("name", "Unknown")
-                break
+        result = await client.get(
+            IPRSCAN_RESULT_URL.format(job_id=job_id),
+            headers={"Accept": "application/json"},
+        )
+        if result.status_code != 200:
+            return None
+        return result.json()
 
-        return {
-            "family_name":      fname or "InterPro Match",
-            "accession":        acc,
-            "biological_role":  bio_role,
-            "carbon_connection": (
-                f"InterPro classifies this motif as '{fname}' ({acc}). "
-                "The model's attention focused here during classification, "
-                "suggesting this protein family contributes to the microbial "
-                "carbon-cycling activity detected in this soil sample."
-            ),
-            "interpro_url": f"https://www.ebi.ac.uk/interpro/entry/InterPro/{acc}/" if acc else
-                            "https://www.ebi.ac.uk/interpro/",
-        }
+
+async def _wait_for_job(client: httpx.AsyncClient, job_id: str) -> bool:
+    deadline = asyncio.get_event_loop().time() + IPRSCAN_JOB_TIMEOUT_SECONDS
+    while asyncio.get_event_loop().time() < deadline:
+        status = await client.get(IPRSCAN_STATUS_URL.format(job_id=job_id))
+        if status.status_code != 200:
+            return False
+        state = status.text.strip().upper()
+        if state == "FINISHED":
+            return True
+        if state in {"ERROR", "FAILURE", "FAILED", "NOT_FOUND"}:
+            return False
+        await asyncio.sleep(IPRSCAN_POLL_SECONDS)
+    return False
+
+
+def _extract_primary_hit(data: dict) -> Optional[dict]:
+    results = data.get("results") or []
+    for result in results:
+        matches = result.get("matches") or []
+        for match in matches:
+            entry = match.get("entry") or {}
+            signature = match.get("signature") or {}
+            family_name = entry.get("name") or signature.get("name") or ""
+            accession = entry.get("accession") or signature.get("accession") or ""
+
+            library = ""
+            lib_release = signature.get("signatureLibraryRelease") or signature.get(
+                "signature_library_release"
+            )
+            if isinstance(lib_release, dict):
+                library = lib_release.get("library") or lib_release.get("library_name") or ""
+
+            go_terms = entry.get("goXrefs") or entry.get("go_terms") or match.get("go_terms") or []
+            bio_role = _extract_go_function(go_terms)
+
+            if family_name or accession:
+                return {
+                    "family_name": family_name or "InterProScan match",
+                    "accession": accession or "—",
+                    "biological_role": bio_role,
+                    "library": library,
+                }
+    return None
+
+
+def _extract_go_function(go_terms: list[dict]) -> str:
+    for go in go_terms:
+        category = go.get("category")
+        if isinstance(category, dict):
+            category = category.get("code") or category.get("name")
+        category_text = str(category).upper()
+        if category_text in {"F", "MF", "MOLECULAR_FUNCTION"}:
+            return go.get("name") or go.get("term") or "Unknown"
+    return "Unknown"
+
+
+def _build_context(hit: dict) -> dict:
+    family_name = hit.get("family_name", "InterProScan match")
+    accession = hit.get("accession", "—")
+    bio_role = hit.get("biological_role", "Unknown")
+    library = hit.get("library", "")
+
+    if accession and accession != "—":
+        if accession.startswith("IPR"):
+            url = f"https://www.ebi.ac.uk/interpro/entry/InterPro/{accession}/"
+        else:
+            url = f"https://www.ebi.ac.uk/interpro/search/text/{accession}/"
+    else:
+        url = "https://www.ebi.ac.uk/interpro/"
+
+    source = f"{library} / InterProScan" if library else "InterProScan"
+    carbon_connection = (
+        f"{source} matched {family_name} ({accession}). "
+        f"Reported function: {bio_role}."
+    )
+
+    return {
+        "family_name": family_name,
+        "accession": accession,
+        "biological_role": bio_role,
+        "carbon_connection": carbon_connection,
+        "interpro_url": url,
+    }

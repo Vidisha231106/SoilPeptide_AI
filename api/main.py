@@ -130,7 +130,8 @@ async def predict(req: PredictRequest):
             detail="Model is not loaded. Check server logs for details.",
         )
 
-    sequence = req.sequence[:MAX_LENGTH]
+    full_sequence = req.sequence
+    sequence = full_sequence[:MAX_LENGTH]
 
     # ── 1. XAI: attention scores + peak motif ──
     try:
@@ -166,12 +167,13 @@ async def predict(req: PredictRequest):
     # ── 3. InterPro biological lookup (non-blocking) ──
     bio_ctx = None
     try:
-        from api.interpro_client import lookup_motif
+        from api.interpro_client import IPRSCAN_JOB_TIMEOUT_SECONDS, lookup_sequence
         raw = await asyncio.wait_for(
-            lookup_motif(xai_result["peak_motif"]),
-            timeout=8.0,
+            lookup_sequence(full_sequence),
+            timeout=IPRSCAN_JOB_TIMEOUT_SECONDS + 10.0,
         )
-        bio_ctx = BiologicalContext(**raw)
+        if raw:
+            bio_ctx = BiologicalContext(**raw)
     except Exception:
         bio_ctx = None   # Graceful degradation — frontend handles None
 
