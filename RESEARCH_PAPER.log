@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.1.22)  23 JUN 2026 10:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.1.22)  23 JUN 2026 10:55
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -525,7 +525,7 @@ Package hyperref Info: Link coloring OFF on input line 15.
 \openout3 = `RESEARCH_PAPER.out'.
 
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 9
-8.
+7.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
@@ -547,7 +547,7 @@ dist/fonts/enc/dvips/base/8r.enc}
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
 (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msa on input line 171
+LaTeX Font Info:    Trying to load font information for U+msa on input line 170
 .
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -556,7 +556,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 171
+LaTeX Font Info:    Trying to load font information for U+msb on input line 170
 .
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -567,7 +567,7 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 
 
-Overfull \hbox (0.62527pt too wide) in paragraph at lines 231--232
+Overfull \hbox (0.62527pt too wide) in paragraph at lines 230--231
 \OT1/ptm/m/n/10 (-20) paradigm shift: in-stead of ask-ing ``which or-gan-isms a
 re present?''
  []
@@ -577,7 +577,7 @@ re present?''
 [2]
 
 
-Overfull \hbox (123.90694pt too wide) in paragraph at lines 330--344
+Overfull \hbox (123.90694pt too wide) in paragraph at lines 329--343
  [][] 
  []
 
@@ -592,7 +592,7 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 
 [4]
-Underfull \hbox (badness 1400) in paragraph at lines 494--498
+Underfull \hbox (badness 1400) in paragraph at lines 493--497
 []\OT1/ptm/b/n/10 (+20) 1. NLP Ap-plied to Soil Ecol-ogy: \OT1/ptm/m/n/10 (+20)
  By treat-ing the
  []
@@ -630,7 +630,7 @@ Package rerunfilecheck Info: File `RESEARCH_PAPER.out' has not changed.
 Here is how much of TeX's memory you used:
  13742 strings out of 475178
  214512 string characters out of 5766539
- 661899 words of memory out of 5000000
+ 661889 words of memory out of 5000000
  36172 multiletter control sequences out of 15000+600000
  613153 words of font info for 306 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
@@ -648,7 +648,7 @@ er/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb><
 /usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/tex
 live/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist
 /fonts/type1/urw/times/utmri8a.pfb>
-Output written on RESEARCH_PAPER.pdf (6 pages, 188311 bytes).
+Output written on RESEARCH_PAPER.pdf (6 pages, 188292 bytes).
 PDF statistics:
  313 PDF objects out of 1000 (max. 8388607)
  274 compressed objects within 3 object streams

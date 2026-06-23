@@ -42,7 +42,7 @@ sections["preamble"] = r"""\documentclass[12pt,a4paper,oneside]{report}
     linkcolor=black,
     filecolor=magenta,      
     urlcolor=blue,
-    pdftitle={Experiential Learning Phase II Report - SoilPeptide AI},
+    pdftitle={SoilPeptideAI - Metagenomic Foundation Models for the Global Optimization of Soil Microbiome Carbon Sequestration},
     pdfpagemode=FullScreen,
 }
 
@@ -88,7 +88,7 @@ sections["preamble"] = r"""\documentclass[12pt,a4paper,oneside]{report}
         \vspace*{1cm}
         
         \Huge
-        \textbf{Metagenomic Foundation Models for the Global Optimization of Soil Microbiome Carbon Sequestration}
+        \textbf{SoilPeptideAI -- Metagenomic Foundation Models for the Global Optimization of Soil Microbiome Carbon Sequestration}
         
         \vspace{1.5cm}
         \Large
