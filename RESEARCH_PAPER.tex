@@ -240,10 +240,19 @@ The MGnify platform~\cite{ref_mgnify} provides standardized, quality-filtered me
 % ============================================================
 \section{Methodology}
 
+The end-to-end system design and data processing pipeline of the \textbf{SoilPeptide AI} platform is illustrated in Fig. \ref{fig:methodology_flow}. The system consists of sequential stages: raw data streaming from the MGnify database, sequence case normalization and length filtering, SHA-256-based exact sequence deduplication, stratified splitting, tokenizer projection, CPU-bound fine-tuning of the pre-trained ESM-2 model, multi-metric quantitative evaluation, and explainability parsing.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\columnwidth]{images/image}
+\caption{End-to-end system design and data processing flow of the SoilPeptide AI platform, detailing the steps from metagenomic data retrieval to deployment.}
+\label{fig:methodology_flow}
+\end{figure}
+
 \subsection{Dataset and Biological Design}
 
 Four soil samples used in this study were drawn from the same published
-metagenomic study (MGnify Study ID: MGYS00006212) to minimize the various technical effects arising from differences in sequencing platforms,library preparation, or any bioinformatic pipeline versions. Samples were carefully selected from SOC extremes reported in the study metadata.
+metagenomic study (MGnify Study ID: MGYS00006212) to minimize the various technical effects arising from differences in sequencing platforms, library preparation, or any bioinformatic pipeline versions. Samples were carefully selected from SOC extremes reported in the study metadata.
 
 \begin{itemize}
     \item \textbf{Class 0 (Low-SOC):} Sample ERS14960646 (MGnify run
@@ -446,12 +455,23 @@ False Negatives & 135 \\
 The expanded model achieves 91.1\% accuracy and an F1-score of 0.918,
 demonstrating robust classification across both SOC classes. Crucially,
 the ROC-AUC of 0.924 confirms strong discriminative power well above
-random chance. The confusion matrix (Figure~\ref{fig:confusion_matrix})
+random chance.
+
+Model training convergence was tracked by monitoring the cross-entropy loss over the single training epoch ($\approx$3,500 steps), as shown in Fig. \ref{fig:training_loss}. The loss exhibits a steady, monotonic decrease from an initial value of 0.68 down to a stable baseline of approximately 0.21. This smooth convergence indicates that the fine-tuning process successfully adapted the pre-trained ESM-2 representation space to discriminate between soil carbon states without experiencing destabilizing gradients or weight divergence, despite the highly constrained, CPU-bound training environment.
+
+The confusion matrix (Figure~\ref{fig:confusion_matrix})
 reveals that the classifier successfully identifies both High-SOC and
 Low-SOC sequences, with a true negative rate of 83.7\% ($TN/(TN+FP) = 574/785$)
 and a true positive rate of 93.5\%. This balanced performance indicates
 that the ESM-2 embeddings capture functionally discriminative motifs
 across both carbon strata.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\columnwidth]{images/training_loss_curve}
+\caption{Training loss curve over the single fine-tuning epoch ($\approx$3,500 steps at batch size 4). Loss decreases monotonically from 0.68 to 0.21, indicating stable convergence.}
+\label{fig:training_loss}
+\end{figure}
 
 \begin{figure}[H]
 \centering
