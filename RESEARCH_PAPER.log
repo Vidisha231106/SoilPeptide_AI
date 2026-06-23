@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.1.22)  23 JUN 2026 23:00
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.1.22)  23 JUN 2026 23:07
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -445,47 +445,68 @@ Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \@lastruleclass=\count307
 \@thisrulewidth=\dimen193
 )
+(/usr/share/texlive/texmf-dist/tex/latex/tools/tabularx.sty
+Package: tabularx 2023/12/11 v2.12a `tabularx' package (DPC)
+
+(/usr/share/texlive/texmf-dist/tex/latex/tools/array.sty
+Package: array 2024/10/17 v2.6g Tabular extension package (FMi)
+\col@sep=\dimen194
+\ar@mcellbox=\box59
+\extrarowheight=\dimen195
+\NC@list=\toks28
+\extratabsurround=\skip57
+\backup@length=\skip58
+\ar@cellbox=\box60
+)
+\TX@col@width=\dimen196
+\TX@old@table=\dimen197
+\TX@old@col=\dimen198
+\TX@target=\dimen199
+\TX@delta=\dimen256
+\TX@cols=\count308
+\TX@ftn=\toks29
+)
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-05-08 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count308
-\l__pdf_internal_box=\box59
+\l__color_backend_stack_int=\count309
+\l__pdf_internal_box=\box61
 )
 (./RESEARCH_PAPER.aux)
 \openout1 = `RESEARCH_PAPER.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 16.
+LaTeX Font Info:    ... okay on input line 16.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 16.
+LaTeX Font Info:    ... okay on input line 16.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 16.
+LaTeX Font Info:    ... okay on input line 16.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 16.
+LaTeX Font Info:    ... okay on input line 16.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 16.
+LaTeX Font Info:    ... okay on input line 16.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 16.
+LaTeX Font Info:    ... okay on input line 16.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 16.
+LaTeX Font Info:    ... okay on input line 16.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 16.
+LaTeX Font Info:    ... okay on input line 16.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 16.
+LaTeX Font Info:    ... okay on input line 16.
 
 -- Lines per column: 56 (exact).
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count309
-\scratchdimen=\dimen194
-\scratchbox=\box60
-\nofMPsegments=\count310
-\nofMParguments=\count311
-\everyMPshowfont=\toks28
-\MPscratchCnt=\count312
-\MPscratchDim=\dimen195
-\MPnumerator=\count313
-\makeMPintoPDFobject=\count314
-\everyMPtoPDFconversion=\toks29
+\scratchcounter=\count310
+\scratchdimen=\dimen257
+\scratchbox=\box62
+\nofMPsegments=\count311
+\nofMParguments=\count312
+\everyMPshowfont=\toks30
+\MPscratchCnt=\count313
+\MPscratchDim=\dimen258
+\MPnumerator=\count314
+\makeMPintoPDFobject=\count315
+\everyMPtoPDFconversion=\toks31
 ) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -495,37 +516,37 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-LaTeX Info: Redefining \microtypecontext on input line 15.
-Package microtype Info: Applying patch `item' on input line 15.
-Package microtype Info: Applying patch `toc' on input line 15.
-Package microtype Info: Applying patch `eqnum' on input line 15.
+LaTeX Info: Redefining \microtypecontext on input line 16.
+Package microtype Info: Applying patch `item' on input line 16.
+Package microtype Info: Applying patch `toc' on input line 16.
+Package microtype Info: Applying patch `eqnum' on input line 16.
 
 
-Package microtype Warning: Unable to apply patch `footnote' on input line 15.
+Package microtype Warning: Unable to apply patch `footnote' on input line 16.
 
-Package microtype Info: Applying patch `verbatim' on input line 15.
-LaTeX Info: Redefining \microtypesetup on input line 15.
+Package microtype Info: Applying patch `verbatim' on input line 16.
+LaTeX Info: Redefining \microtypesetup on input line 16.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 15.
+LaTeX Info: Redefining \showhyphens on input line 16.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-ptm.cfg
 File: mt-ptm.cfg 2006/04/20 v1.7 microtype config. file: Times (RS)
 )
-Package hyperref Info: Link coloring OFF on input line 15.
+Package hyperref Info: Link coloring OFF on input line 16.
 
 (./RESEARCH_PAPER.out) (./RESEARCH_PAPER.out)
 \@outlinefile=\write3
 \openout3 = `RESEARCH_PAPER.out'.
 
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 9
-7.
+8.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
@@ -547,7 +568,7 @@ dist/fonts/enc/dvips/base/8r.enc}
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
 (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msa on input line 172
+LaTeX Font Info:    Trying to load font information for U+msa on input line 173
 .
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -556,7 +577,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 172
+LaTeX Font Info:    Trying to load font information for U+msb on input line 173
 .
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -567,7 +588,7 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 
 
-Overfull \hbox (0.62527pt too wide) in paragraph at lines 232--233
+Overfull \hbox (0.62527pt too wide) in paragraph at lines 233--234
 \OT1/ptm/m/n/10 (-20) paradigm shift: in-stead of ask-ing ``which or-gan-isms a
 re present?''
  []
@@ -578,15 +599,40 @@ re present?''
 <images/image.png, id=186, 496.85625pt x 900.36375pt>
 File: images/image.png Graphic file (type png)
 <use images/image.png>
-Package pdftex.def Info: images/image.png  used on input line 247.
+Package pdftex.def Info: images/image.png  used on input line 248.
 (pdftex.def)             Requested size: 214.20154pt x 388.16551pt.
 
 
 
 
 [3 <./images/image.png>]
-Overfull \hbox (123.90694pt too wide) in paragraph at lines 340--354
- [][] 
+Underfull \hbox (badness 10000) in paragraph at lines 354--354
+[]|\OT1/ptm/m/n/10 (+20) Standard for
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 354--354
+\OT1/ptm/m/n/10 (+20) trans-former fine-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 354--354
+[]|\OT1/ptm/m/n/10 (+20) Conservative; avoids
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 354--354
+[]|\OT1/ptm/m/n/10 (+20) CPU mem-ory limit
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 354--354
+[]|\OT1/ptm/m/n/10 (+20) L2 reg-u-lar-i-sa-tion
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 354--354
+[]|\OT1/ptm/m/n/10 (+20) Single-pass lever-ages
  []
 
 
@@ -597,16 +643,16 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 
 [4]
-<images/training_loss_curve.png, id=231, 570.933pt x 354.123pt>
+<images/training_loss_curve.png, id=230, 570.933pt x 354.123pt>
 File: images/training_loss_curve.png Graphic file (type png)
 <use images/training_loss_curve.png>
-Package pdftex.def Info: images/training_loss_curve.png  used on input line 471
+Package pdftex.def Info: images/training_loss_curve.png  used on input line 472
 .
 (pdftex.def)             Requested size: 231.83954pt x 143.79726pt.
-<images/confusion_matrix_v2.png, id=232, 500.269pt x 426.393pt>
+<images/confusion_matrix_v2.png, id=231, 500.269pt x 426.393pt>
 File: images/confusion_matrix_v2.png Graphic file (type png)
 <use images/confusion_matrix_v2.png>
-Package pdftex.def Info: images/confusion_matrix_v2.png  used on input line 478
+Package pdftex.def Info: images/confusion_matrix_v2.png  used on input line 479
 .
 (pdftex.def)             Requested size: 206.64185pt x 176.1235pt.
 
@@ -614,17 +660,17 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
 
-<images/roc_curve_comparison.png, id=233, 534.3965pt x 426.393pt>
+<images/roc_curve_comparison.png, id=232, 534.3965pt x 426.393pt>
 File: images/roc_curve_comparison.png Graphic file (type png)
 <use images/roc_curve_comparison.png>
 Package pdftex.def Info: images/roc_curve_comparison.png  used on input line 48
-5.
+6.
 (pdftex.def)             Requested size: 231.83954pt x 184.98497pt.
 
 
 [5 <./images/training_loss_curve.png> <./images/confusion_matrix_v2.png> <./ima
 ges/roc_curve_comparison.png>]
-Underfull \hbox (badness 1400) in paragraph at lines 534--538
+Underfull \hbox (badness 1400) in paragraph at lines 535--539
 []\OT1/ptm/b/n/10 (+20) 1. NLP Ap-plied to Soil Ecol-ogy: \OT1/ptm/m/n/10 (+20)
  By treat-ing the
  []
@@ -660,13 +706,13 @@ Package rerunfilecheck Info: File `RESEARCH_PAPER.out' has not changed.
 (rerunfilecheck)             Checksum: E0798F0B2A07ED44CE3FA4773A8E0B5E;4962.
  ) 
 Here is how much of TeX's memory you used:
- 13850 strings out of 475178
- 216800 string characters out of 5766539
- 661993 words of memory out of 5000000
- 36252 multiletter control sequences out of 15000+600000
+ 13978 strings out of 475178
+ 218760 string characters out of 5766539
+ 664357 words of memory out of 5000000
+ 36374 multiletter control sequences out of 15000+600000
  617435 words of font info for 329 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,9n,79p,1120b,599s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,11n,79p,1120b,599s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texl
@@ -683,7 +729,7 @@ are/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/tex
 mf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/
 type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times
 /utmri8a.pfb>
-Output written on RESEARCH_PAPER.pdf (7 pages, 516100 bytes).
+Output written on RESEARCH_PAPER.pdf (7 pages, 516260 bytes).
 PDF statistics:
  351 PDF objects out of 1000 (max. 8388607)
  297 compressed objects within 3 object streams

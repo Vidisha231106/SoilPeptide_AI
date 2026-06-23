@@ -11,6 +11,7 @@
 \usepackage{hyperref}
 \usepackage{setspace}
 \usepackage{booktabs}
+\usepackage{tabularx}
 
 \begin{document}
 
@@ -337,7 +338,7 @@ Fine-tuning was done using the Hugging Face \texttt{Trainer} API~\cite{ref_huggi
 \centering
 \caption{Training Hyperparameters}
 \label{tab:hparams}
-\begin{tabular}{lll}
+\begin{tabularx}{\columnwidth}{llX}
 \toprule
 \textbf{Parameter} & \textbf{Value} & \textbf{Rationale} \\
 \midrule
@@ -350,7 +351,7 @@ Epochs            & 1        & Single-pass leverages ESM-2 pre-training \\
 Max Sequence Len  & 128      & Covers $>$90\% of soil proteins \\
 Compute           & CPU-only & No GPU required \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 Training was performed using CPU only, without using CUDA acceleration.
